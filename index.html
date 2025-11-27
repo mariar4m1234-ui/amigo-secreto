@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Amigo Secreto</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 20px 25px 30px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 0.95rem;
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+        .instructions {
+            background: #f0f4ff;
+            border-left: 4px solid #3f51b5;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+            margin-bottom: 16px;
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        button {
+            padding: 10px 18px;
+            border-radius: 999px;
+            border: none;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.2s ease;
+        }
+
+        button:active {
+            transform: translateY(1px);
+            box-shadow: none;
+        }
+
+        .btn-primary {
+            background: #3f51b5;
+            color: #ffffff;
+            box-shadow: 0 3px 8px rgba(63, 81, 181, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .result-card {
+            display: none;
+            margin-top: 10px;
+            padding: 18px 16px;
+            background: #fff8e1;
+            border-radius: 12px;
+            border: 1px solid #ffecb3;
+            text-align: center;
+        }
+
+        .result-title {
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #f57c00;
+            margin-bottom: 6px;
+        }
+
+        .result-name {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #e65100;
+        }
+
+        .message {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            text-align: center;
+            color: #d32f2f;
+        }
+
+        footer {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                margin: 20px 12px;
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Amigo Secreto 🎁</h1>
+    <p class="subtitle">Juego de Amigo Secreto para 8 personas</p>
+
+    <div class="instructions">
+        <strong>Instrucciones:</strong><br>
+        Cada persona debe entrar sola, elegir su nombre y pulsar el botón
+        <em>“Ver mi amigo secreto”</em> para ver a quién le dará el regalo.<br>
+        Al terminar, pulsa <em>“Ocultar resultado”</em> para que la siguiente persona pueda usar la página.
+    </div>
+
+    <div>
+        <label for="participantSelect">Selecciona tu nombre:</label>
+        <select id="participantSelect">
+            <option value="">-- Elige tu nombre --</option>
+        </select>
+    </div>
+
+    <div class="buttons">
+        <button id="showButton" class="btn-primary">Ver mi amigo secreto</button>
+        <button id="hideButton" class="btn-secondary">Ocultar resultado</button>
+    </div>
+
+    <div id="resultCard" class="result-card">
+        <div class="result-title">Tu amigo secreto es:</div>
+        <div id="resultName" class="result-name"></div>
+    </div>
+
+    <div id="message" class="message"></div>
+
+    <footer>
+        Las asignaciones se generan automáticamente al cargar la página y se mantienen fijas mientras no la recargues.
+    </footer>
+</div>
+
+<script>
+    const participantes = [
+        "Esteban",
+        "Juana",
+        "María José",
+        "Laura",
+        "Daniel",
+        "Karol",
+        "Angela",
+        "Mabel"
+    ];
+
+    let asignaciones = {};
+
+    function mezclar(array) {
+        const copia = array.slice();
+        for (let i = copia.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copia[i], copia[j]] = [copia[j], copia[i]];
+        }
+        return copia;
+    }
+
+    function generarAsignaciones(participantes) {
+        const n = participantes.length;
+        let permutado;
+        let esValido = false;
+
+        while (!esValido) {
+            permutado = mezclar(participantes);
+            esValido = true;
+
+            for (let i = 0; i < n; i++) {
+                if (participantes[i] === permutado[i]) {
+                    esValido = false;
+                    break;
+                }
+            }
+        }
+
+        const resultado = {};
+        for (let i = 0; i < n; i++) {
+            resultado[participantes[i]] = permutado[i];
+        }
+
+        return resultado;
+    }
+
+    function inicializarSelect() {
+        const select = document.getElementById("participantSelect");
+        participantes.forEach(nombre => {
+            const option = document.createElement("option");
+            option.value = nombre;
+            option.textContent = nombre;
+            select.appendChild(option);
+        });
+    }
+
+    function mostrarResultado(nombre) {
+        const resultado = asignaciones[nombre];
+        const card = document.getElementById("resultCard");
+        const resultName = document.getElementById("resultName");
+        resultName.textContent = resultado || "";
+        card.style.display = resultado ? "block" : "none";
+    }
+
+    function ocultarResultado() {
+        document.getElementById("resultCard").style.display = "none";
+        document.getElementById("resultName").textContent = "";
+        document.getElementById("message").textContent = "";
+        document.getElementById("participantSelect").value = "";
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        asignaciones = generarAsignaciones(participantes);
+        inicializarSelect();
+
+        document.getElementById("showButton").addEventListener("click", () => {
+            const nombre = document.getElementById("participantSelect").value;
+            if (!nombre) {
+                document.getElementById("message").textContent = "Por favor, selecciona tu nombre.";
+                ocultarResultado();
+                return;
+            }
+            document.getElementById("message").textContent = "";
+            mostrarResultado(nombre);
+        });
+
+        document.getElementById("hideButton").addEventListener("click", ocultarResultado);
+    });
+</script>
+</body>
+</html>
